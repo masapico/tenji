@@ -329,7 +329,10 @@ export const convertKanaToTenji = (words) => {
     };
   }
 
-  const trimmed = words.trim();
+  // 未対応文字は入力どおりに表示するため、かなと結合濁点・半濁点だけを合成する
+  const trimmed = Array.from(
+    words.trim().replace(/[ぁ-ゖァ-ヺ][\u3099\u309A]/g, (kana) => kana.normalize("NFC"))
+  );
   if (trimmed.length === 0) {
     return {
       success: true,
@@ -356,7 +359,7 @@ export const convertKanaToTenji = (words) => {
 
     // 2文字の組合せ（拗音など: きゃ、しゃ等）を優先マッチ
     if (i + 1 < n) {
-      const twoChars = trimmed.substring(i, i + 2);
+      const twoChars = trimmed[i] + trimmed[i + 1];
       if (KanaToTenjiMap[twoChars]) {
         tenjiValues.push(...KanaToTenjiMap[twoChars]);
         i += 2;

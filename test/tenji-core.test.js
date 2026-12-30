@@ -3,7 +3,7 @@
  * @description tenji-core.js のユニットテスト（前置符・濁音・拗音等の回帰テスト）
  */
 
-import { identifyTenjiArray } from "../js/tenji-core.js";
+import { convertKanaToTenji, identifyTenjiArray } from "../js/tenji-core.js";
 
 // 環境に応じた出力ヘルパー
 const log = typeof console !== "undefined" && console.log ? console.log.bind(console) : print;
@@ -139,6 +139,23 @@ function runTests() {
     identifyTenjiArray(["000010", "100001", "000010", "100001"]),
     ["　", "が", "　", "が"],
     "濁音の連続 → ［'　', 'が', '　', 'が'］"
+  );
+
+  log("\n=== convertKanaToTenji ===");
+  assertEqual(
+    convertKanaToTenji("か\u3099っこう"),
+    convertKanaToTenji("がっこう"),
+    "結合文字の濁点も「がっこう」と同じ点字に変換する"
+  );
+  assertEqual(
+    convertKanaToTenji("ひ\u309Aょ"),
+    convertKanaToTenji("ぴょ"),
+    "結合文字の半濁点を拗音の判定前に合成する"
+  );
+  assertEqual(
+    convertKanaToTenji("𠮷𠮷\uFA19").unsupportedChars,
+    ["𠮷", "\uFA19"],
+    "未対応の漢字は分割や字形の置き換えをせずに報告する"
   );
 
   log("\n----------------------------------------");
